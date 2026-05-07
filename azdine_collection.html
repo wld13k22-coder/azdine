@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azdine Collection — Haute Cosmétique</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600;900&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #c9a84c;
+  --gold-light: #e8cc7a;
+  --gold-pale: #f5e9c8;
+  --cream: #fdf8f0;
+  --ivory: #faf6ee;
+  --blush: #f2ddd4;
+  --rose: #c4826b;
+  --rose-deep: #9b5a48;
+  --noir: #0e0c0a;
+  --charcoal: #1a1714;
+  --warm-grey: #6b6259;
+  --card-shadow: 0 20px 60px rgba(14,12,10,0.12);
+  --gold-glow: 0 0 30px rgba(201,168,76,0.3);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: var(--cream);
+  color: var(--charcoal);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CURSOR */
+#cur { position:fixed; width:8px; height:8px; background:var(--gold); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition:transform 0.15s, background 0.3s; }
+#cur-ring { position:fixed; width:32px; height:32px; border:1px solid var(--gold); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:width 0.3s, height 0.3s, opacity 0.3s; opacity:0.6; }
+body:hover #cur { opacity:1; }
+
+/* CANVAS */
+#petal-canvas { position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+
+/* ─── LOADER ─── */
+#loader {
+  position:fixed; inset:0; background:var(--noir); z-index:9000;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  transition:opacity 1s ease, visibility 1s ease;
+}
+#loader.hidden { opacity:0; visibility:hidden; }
+.loader-logo {
+  font-family:'Cinzel',serif; font-size:32px; letter-spacing:12px; color:var(--gold);
+  animation:loaderPulse 1.5s ease infinite;
+}
+.loader-sub { font-family:'Cormorant Garamond',serif; font-size:14px; letter-spacing:8px; color:rgba(201,168,76,0.5); margin-top:12px; font-style:italic; }
+.loader-bar { width:200px; height:1px; background:rgba(201,168,76,0.2); margin-top:48px; overflow:hidden; }
+.loader-fill { height:100%; background:var(--gold); animation:loaderBar 2s ease forwards; }
+@keyframes loaderBar { from{width:0} to{width:100%} }
+@keyframes loaderPulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+/* ─── NAV ─── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:28px 60px;
+  transition:all 0.5s;
+}
+nav.scrolled {
+  background:rgba(253,248,240,0.96);
+  backdrop-filter:blur(20px);
+  padding:18px 60px;
+  border-bottom:1px solid rgba(201,168,76,0.15);
+  box-shadow:0 4px 40px rgba(14,12,10,0.06);
+}
+.nav-logo {
+  font-family:'Cinzel',serif;
+  font-size:20px; letter-spacing:6px; color:var(--gold);
+  text-decoration:none;
+}
+.nav-logo span { display:block; font-size:9px; letter-spacing:10px; color:var(--warm-grey); font-family:'Montserrat',sans-serif; font-weight:200; margin-top:3px; }
+nav ul { display:flex; gap:44px; list-style:none; }
+nav ul a { text-decoration:none; color:var(--warm-grey); font-size:11px; letter-spacing:3px; text-transform:uppercase; font-weight:300; transition:color 0.3s; position:relative; }
+nav ul a::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:1px; background:var(--gold); transition:width 0.4s; }
+nav ul a:hover { color:var(--gold); }
+nav ul a:hover::after { width:100%; }
+.nav-icons { display:flex; gap:24px; align-items:center; }
+.nav-icon { cursor:none; background:none; border:none; color:var(--warm-grey); font-size:18px; transition:color 0.3s; }
+.nav-icon:hover { color:var(--gold); }
+.nav-cart {
+  width:40px; height:40px; border:1px solid var(--gold); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  cursor:none; background:none; color:var(--gold); font-size:14px;
+  transition:all 0.3s; position:relative;
+}
+.nav-cart:hover { background:var(--gold); color:white; }
+.cart-badge {
+  position:absolute; top:-4px; right:-4px; width:16px; height:16px;
+  background:var(--rose); border-radius:50%; font-size:8px; color:white;
+  display:flex; align-items:center; justify-content:center; font-weight:600;
+}
+
+/* ─── HERO ─── */
+#hero {
+  min-height:100vh; position:relative; overflow:hidden;
+  display:flex; align-items:center;
+  background: radial-gradient(ellipse 80% 100% at 60% 40%, #f5ebe0 0%, #fdf8f0 50%, #f0e8dc 100%);
+}
+.hero-deco-left {
+  position:absolute; left:0; top:0; width:45%; height:100%;
+  background:linear-gradient(135deg, #1a1714 0%, #2a201a 100%);
+  clip-path:polygon(0 0, 78% 0, 92% 100%, 0 100%);
+}
+.hero-deco-left::after {
+  content:''; position:absolute; inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a84c' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-content {
+  position:relative; z-index:2; padding:0 60px; max-width:620px;
+  animation:heroReveal 1.4s cubic-bezier(0.16,1,0.3,1) both;
+  animation-delay:2.2s;
+}
+@keyframes heroReveal { from{opacity:0; transform:translateY(30px)} to{opacity:1; transform:translateY(0)} }
+.hero-eyebrow {
+  font-family:'Cormorant Garamond',serif; font-size:14px; letter-spacing:8px;
+  color:var(--gold); font-style:italic; margin-bottom:24px;
+  display:flex; align-items:center; gap:16px;
+}
+.hero-eyebrow::before { content:''; width:40px; height:1px; background:var(--gold); }
+.hero-h1 {
+  font-family:'Cinzel',serif; line-height:1;
+  margin-bottom:32px;
+}
+.h1-sm { font-size:clamp(14px,2vw,20px); letter-spacing:12px; font-weight:400; color:var(--gold-light); display:block; margin-bottom:8px; }
+.h1-lg { font-size:clamp(52px,7vw,96px); font-weight:900; color:white; display:block; line-height:0.9; text-shadow:0 4px 40px rgba(0,0,0,0.4); }
+.h1-lg em { font-style:italic; font-weight:300; color:var(--gold-light); display:block; }
+.hero-desc {
+  font-size:14px; font-weight:200; line-height:2; color:rgba(253,248,240,0.65);
+  max-width:420px; margin-bottom:48px; letter-spacing:0.5px;
+}
+.hero-ctas { display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+.btn-gold {
+  padding:16px 48px; background:var(--gold);
+  border:none; color:var(--noir);
+  font-family:'Cinzel',serif; font-size:11px; letter-spacing:4px;
+  cursor:none; transition:all 0.4s; position:relative; overflow:hidden;
+}
+.btn-gold::before {
+  content:''; position:absolute; top:0; left:-100%;
+  width:100%; height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);
+  transition:left 0.5s;
+}
+.btn-gold:hover::before { left:100%; }
+.btn-gold:hover { background:var(--gold-light); box-shadow:0 8px 40px rgba(201,168,76,0.4); transform:translateY(-2px); }
+.btn-outline {
+  padding:15px 36px; border:1px solid rgba(253,248,240,0.3);
+  background:transparent; color:rgba(253,248,240,0.7);
+  font-size:11px; letter-spacing:3px; font-weight:300;
+  cursor:none; transition:all 0.3s;
+}
+.btn-outline:hover { border-color:var(--gold); color:var(--gold); }
+
+/* Hero right side – floating product */
+.hero-product {
+  position:absolute; right:0; top:50%; transform:translateY(-50%);
+  width:48%; height:90vh; display:flex; align-items:center; justify-content:center;
+  pointer-events:none;
+}
+#product-canvas { width:100%; height:100%; }
+
+/* ─── MARQUEE ─── */
+.marquee {
+  background:var(--gold); padding:14px 0; overflow:hidden;
+  white-space:nowrap; position:relative; z-index:1;
+}
+.marquee-inner { display:inline-block; animation:marqueeMov 25s linear infinite; }
+.marquee-item {
+  display:inline-block; margin:0 40px;
+  font-family:'Cinzel',serif; font-size:11px; letter-spacing:5px; color:var(--noir);
+}
+.marquee-dot { display:inline-block; width:4px; height:4px; background:var(--noir); border-radius:50%; margin:0 20px; vertical-align:middle; opacity:0.4; }
+@keyframes marqueeMov { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ─── SECTION COMMONS ─── */
+.section-tag {
+  font-family:'Cormorant Garamond',serif; font-style:italic;
+  font-size:13px; letter-spacing:6px; color:var(--gold);
+  display:flex; align-items:center; gap:16px; margin-bottom:16px;
+}
+.section-tag::before { content:''; width:30px; height:1px; background:var(--gold); }
+.section-title {
+  font-family:'Cinzel',serif; font-size:clamp(28px,4vw,52px);
+  font-weight:600; line-height:1.1; color:var(--charcoal);
+}
+.section-title em { font-style:italic; font-weight:300; color:var(--rose); }
+
+/* ─── PRODUITS ─── */
+#produits { padding:120px 60px; position:relative; z-index:1; }
+.produits-header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:72px; }
+.produits-header .section-title { max-width:500px; }
+.view-all { font-size:11px; letter-spacing:4px; color:var(--gold); text-decoration:none; border-bottom:1px solid var(--gold); padding-bottom:4px; font-weight:300; transition:opacity 0.3s; }
+.view-all:hover { opacity:0.6; }
+
+.products-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:32px; }
+
+.product-card {
+  position:relative; cursor:none;
+  animation:fadeUp 0.8s ease both;
+}
+.product-card:nth-child(1){animation-delay:0.1s}
+.product-card:nth-child(2){animation-delay:0.2s}
+.product-card:nth-child(3){animation-delay:0.3s}
+.product-card:nth-child(4){animation-delay:0.4s}
+
+.product-img {
+  width:100%; aspect-ratio:3/4; overflow:hidden; position:relative;
+  background:var(--ivory);
+}
+.product-img-inner {
+  width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+  transition:transform 0.6s cubic-bezier(0.16,1,0.3,1);
+  position:relative;
+}
+.product-card:hover .product-img-inner { transform:scale(1.05); }
+
+/* Drawn product illustrations via canvas */
+.prod-canvas { width:100%; height:100%; display:block; }
+
+.product-badge {
+  position:absolute; top:16px; left:16px;
+  background:var(--rose); color:white;
+  font-size:9px; letter-spacing:3px; padding:5px 12px;
+  font-weight:300;
+}
+.product-badge.new { background:var(--gold); color:var(--noir); }
+
+.product-overlay {
+  position:absolute; bottom:0; left:0; right:0;
+  background:linear-gradient(transparent, rgba(14,12,10,0.7));
+  padding:32px 20px 20px;
+  opacity:0; transition:opacity 0.4s;
+  display:flex; gap:10px;
+}
+.product-card:hover .product-overlay { opacity:1; }
+.add-btn {
+  flex:1; padding:12px; background:var(--gold); border:none;
+  color:var(--noir); font-family:'Cinzel',serif; font-size:10px; letter-spacing:3px;
+  cursor:none; transition:all 0.3s;
+}
+.add-btn:hover { background:var(--gold-light); }
+.wish-btn {
+  width:44px; height:44px; background:rgba(253,248,240,0.15); border:1px solid rgba(253,248,240,0.3);
+  color:white; cursor:none; font-size:16px; display:flex; align-items:center; justify-content:center;
+  transition:all 0.3s;
+}
+.wish-btn:hover { background:rgba(255,255,255,0.25); }
+
+.product-info { padding:20px 4px 0; }
+.product-brand { font-size:9px; letter-spacing:4px; color:var(--gold); text-transform:uppercase; font-weight:300; margin-bottom:6px; }
+.product-name { font-family:'Cormorant Garamond',serif; font-size:18px; color:var(--charcoal); font-weight:400; margin-bottom:8px; }
+.product-price { font-family:'Cinzel',serif; font-size:14px; color:var(--charcoal); }
+.product-price .old { text-decoration:line-through; color:var(--warm-grey); font-size:12px; margin-right:8px; }
+.stars { color:var(--gold); font-size:11px; margin-top:6px; letter-spacing:2px; }
+
+/* ─── ABOUT SECTION ─── */
+#about {
+  padding:120px 60px; display:grid; grid-template-columns:1fr 1fr; gap:100px; align-items:center;
+  background:var(--charcoal); position:relative; z-index:1; overflow:hidden;
+}
+#about::before {
+  content:''; position:absolute; inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23c9a84c' fill-opacity='0.03' fill-rule='evenodd'%3E%3Cpath d='M0 0h40v40H0V0zm40 40h40v40H40V40zm0-40h2l-2 2V0zm0 4l4-4h2l-6 6V4zm0 4l8-8h2L40 10V8zm0 4L52 0h2L40 14v-2zm0 4L56 0h2L40 18v-2zm0 4L60 0h2L40 22v-2zm0 4L64 0h2L40 26v-2zm0 4L68 0h2L40 30v-2zm0 4L72 0h2L40 34v-2zm0 4L76 0h2L40 38v-2zm0 4L80 0v2L42 40h-2zm4 0L80 4v2L46 40h-2zm4 0L80 8v2L50 40h-2zm4 0l28-28v2L54 40h-2zm4 0l24-24v2L58 40h-2zm4 0l20-20v2L62 40h-2zm4 0l16-16v2L66 40h-2zm4 0l12-12v2L70 40h-2zm4 0l8-8v2l-6 6h-2zm4 0l4-4v2l-2 2h-2z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.about-visual { position:relative; }
+.about-img-frame {
+  width:100%; aspect-ratio:4/5; position:relative;
+  border:1px solid rgba(201,168,76,0.2);
+}
+#about-canvas { width:100%; height:100%; display:block; }
+.about-frame-deco {
+  position:absolute; top:-20px; left:-20px; right:20px; bottom:20px;
+  border:1px solid rgba(201,168,76,0.15); pointer-events:none;
+}
+.about-stat {
+  position:absolute; bottom:-30px; right:-30px;
+  background:var(--gold); padding:28px 32px; color:var(--noir);
+}
+.about-stat-num { font-family:'Cinzel',serif; font-size:40px; font-weight:900; line-height:1; }
+.about-stat-label { font-size:10px; letter-spacing:3px; margin-top:4px; font-weight:300; }
+.about-content { position:relative; z-index:1; }
+.about-content .section-title { color:var(--cream); margin-bottom:32px; }
+.about-content .section-tag { color:var(--gold); }
+.about-content .section-tag::before { background:var(--gold); }
+.about-text { font-size:14px; line-height:2.2; color:rgba(253,248,240,0.6); font-weight:200; margin-bottom:48px; }
+.about-text strong { color:var(--gold-light); font-weight:300; }
+.about-values { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:48px; }
+.value-item { border-left:2px solid var(--gold); padding-left:16px; }
+.value-title { font-family:'Cormorant Garamond',serif; font-size:17px; color:var(--gold-light); font-style:italic; margin-bottom:4px; }
+.value-desc { font-size:11px; letter-spacing:1px; color:rgba(253,248,240,0.4); font-weight:200; line-height:1.8; }
+
+/* ─── RITUEL SECTION ─── */
+#rituel {
+  padding:120px 60px; background:var(--ivory);
+  position:relative; z-index:1; text-align:center; overflow:hidden;
+}
+#rituel::before {
+  content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:600px; height:600px;
+  background:radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+  pointer-events:none;
+}
+.rituel-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; margin-top:72px; }
+.step {
+  padding:56px 36px; background:white; position:relative; overflow:hidden;
+  transition:all 0.4s; cursor:none;
+}
+.step:hover { background:var(--charcoal); }
+.step::before {
+  content:'0' attr(data-n); position:absolute; top:-10px; left:20px;
+  font-family:'Cinzel',serif; font-size:80px; font-weight:900;
+  color:rgba(201,168,76,0.06); line-height:1; pointer-events:none;
+  transition:color 0.4s;
+}
+.step:hover::before { color:rgba(201,168,76,0.08); }
+.step-icon {
+  width:60px; height:60px; margin:0 auto 28px;
+  border:1px solid var(--gold); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:24px; color:var(--gold); transition:all 0.4s;
+}
+.step:hover .step-icon { background:var(--gold); color:var(--noir); }
+.step-title { font-family:'Cinzel',serif; font-size:14px; letter-spacing:3px; color:var(--charcoal); margin-bottom:16px; transition:color 0.4s; }
+.step:hover .step-title { color:var(--gold-light); }
+.step-desc { font-size:13px; line-height:1.9; color:var(--warm-grey); font-weight:200; transition:color 0.4s; }
+.step:hover .step-desc { color:rgba(253,248,240,0.55); }
+
+/* ─── BESTSELLERS FEATURED ─── */
+#featured {
+  padding:120px 60px; background:var(--cream); position:relative; z-index:1;
+}
+.featured-grid { display:grid; grid-template-columns:1.4fr 1fr 1fr; grid-template-rows:auto auto; gap:24px; margin-top:72px; }
+.featured-main { grid-row:1/3; }
+.feat-card {
+  background:var(--ivory); overflow:hidden; position:relative; cursor:none;
+  transition:box-shadow 0.4s;
+}
+.feat-card:hover { box-shadow:var(--card-shadow); }
+.feat-card-img { width:100%; overflow:hidden; }
+.feat-card-img canvas { width:100%; display:block; }
+.featured-main .feat-card-img canvas { height:520px; }
+.feat-card-img canvas { height:220px; }
+.feat-card-body { padding:28px; }
+.feat-card-cat { font-size:9px; letter-spacing:5px; color:var(--gold); text-transform:uppercase; font-weight:300; margin-bottom:8px; }
+.feat-card-name { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; color:var(--charcoal); margin-bottom:8px; }
+.feat-card-price { font-family:'Cinzel',serif; font-size:15px; color:var(--charcoal); }
+.feat-card-btn { display:inline-block; margin-top:20px; padding:12px 32px; background:var(--charcoal); color:var(--cream); font-size:10px; letter-spacing:4px; font-weight:300; cursor:none; border:none; transition:all 0.3s; }
+.feat-card-btn:hover { background:var(--gold); color:var(--noir); }
+
+/* ─── TESTIMONIALS ─── */
+#temoignages {
+  padding:120px 60px; background:linear-gradient(135deg, var(--charcoal) 0%, #241e18 100%);
+  position:relative; z-index:1; overflow:hidden;
+}
+#temoignages::before {
+  content:'"'; position:absolute; top:-40px; left:40px;
+  font-family:'Cormorant Garamond',serif; font-size:400px; line-height:1;
+  color:rgba(201,168,76,0.04); pointer-events:none;
+}
+.temo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; margin-top:72px; }
+.temo-card {
+  padding:40px; border:1px solid rgba(201,168,76,0.1); position:relative;
+  transition:border-color 0.4s, background 0.4s; cursor:none;
+}
+.temo-card:hover { border-color:rgba(201,168,76,0.35); background:rgba(201,168,76,0.03); }
+.temo-stars { color:var(--gold); letter-spacing:3px; font-size:12px; margin-bottom:20px; }
+.temo-text { font-family:'Cormorant Garamond',serif; font-size:18px; line-height:1.8; color:rgba(253,248,240,0.75); font-style:italic; margin-bottom:28px; }
+.temo-author { display:flex; align-items:center; gap:16px; }
+.temo-avatar { width:44px; height:44px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; font-family:'Cinzel',serif; font-size:14px; font-weight:600; color:var(--noir); }
+.temo-name { font-size:12px; letter-spacing:3px; color:var(--gold-light); font-weight:300; }
+.temo-loc { font-size:10px; letter-spacing:2px; color:rgba(253,248,240,0.3); margin-top:3px; font-weight:200; }
+
+/* ─── NEWSLETTER ─── */
+#newsletter {
+  padding:100px 60px; background:var(--gold); position:relative; z-index:1;
+  display:flex; align-items:center; justify-content:space-between; gap:60px;
+  overflow:hidden;
+}
+#newsletter::before {
+  content:''; position:absolute; right:-100px; top:50%; transform:translateY(-50%);
+  width:400px; height:400px; border-radius:50%;
+  background:rgba(253,248,240,0.06); pointer-events:none;
+}
+#newsletter::after {
+  content:''; position:absolute; right:100px; top:50%; transform:translateY(-50%);
+  width:200px; height:200px; border-radius:50%;
+  background:rgba(253,248,240,0.04); pointer-events:none;
+}
+.nl-left { max-width:480px; position:relative; z-index:1; }
+.nl-title { font-family:'Cinzel',serif; font-size:clamp(24px,3vw,40px); font-weight:600; color:var(--noir); line-height:1.2; margin-bottom:12px; }
+.nl-desc { font-size:13px; color:rgba(14,12,10,0.65); font-weight:200; line-height:1.9; letter-spacing:0.5px; }
+.nl-form { display:flex; gap:0; min-width:440px; position:relative; z-index:1; }
+.nl-input {
+  flex:1; padding:18px 28px; border:none; background:var(--noir); color:var(--cream);
+  font-family:'Montserrat',sans-serif; font-size:12px; letter-spacing:2px; outline:none;
+  font-weight:200;
+}
+.nl-input::placeholder { color:rgba(253,248,240,0.3); }
+.nl-btn {
+  padding:18px 36px; background:var(--cream); color:var(--noir); border:none;
+  font-family:'Cinzel',serif; font-size:10px; letter-spacing:4px;
+  cursor:none; transition:all 0.3s;
+}
+.nl-btn:hover { background:white; }
+
+/* ─── FOOTER ─── */
+footer {
+  background:var(--noir); padding:72px 60px 40px; position:relative; z-index:1;
+}
+.footer-top { display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; gap:60px; padding-bottom:60px; border-bottom:1px solid rgba(201,168,76,0.1); margin-bottom:40px; }
+.footer-brand { }
+.footer-logo { font-family:'Cinzel',serif; font-size:22px; letter-spacing:6px; color:var(--gold); margin-bottom:8px; display:block; }
+.footer-tagline { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:13px; color:rgba(253,248,240,0.35); letter-spacing:3px; }
+.footer-desc { font-size:12px; color:rgba(253,248,240,0.35); line-height:2; margin-top:20px; font-weight:200; }
+.footer-col h4 { font-family:'Cinzel',serif; font-size:11px; letter-spacing:4px; color:var(--gold); margin-bottom:24px; }
+.footer-col ul { list-style:none; }
+.footer-col ul li { margin-bottom:12px; }
+.footer-col ul a { text-decoration:none; color:rgba(253,248,240,0.4); font-size:12px; font-weight:200; letter-spacing:1px; transition:color 0.3s; }
+.footer-col ul a:hover { color:var(--gold); }
+.footer-social { display:flex; gap:12px; margin-top:28px; }
+.social-btn { width:36px; height:36px; border:1px solid rgba(201,168,76,0.25); display:flex; align-items:center; justify-content:center; color:rgba(253,248,240,0.4); font-size:13px; cursor:none; transition:all 0.3s; text-decoration:none; }
+.social-btn:hover { border-color:var(--gold); color:var(--gold); }
+.footer-bottom { display:flex; justify-content:space-between; align-items:center; }
+.footer-copy { font-size:10px; color:rgba(253,248,240,0.25); letter-spacing:2px; }
+.footer-legal { display:flex; gap:28px; }
+.footer-legal a { text-decoration:none; color:rgba(253,248,240,0.25); font-size:10px; letter-spacing:2px; transition:color 0.3s; }
+.footer-legal a:hover { color:var(--gold); }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+.reveal { opacity:0; transform:translateY(30px); transition:all 0.9s cubic-bezier(0.16,1,0.3,1); }
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:20px 24px;}
+  nav ul{display:none;}
+  #hero{padding:100px 24px 60px;}
+  .hero-deco-left{display:none;}
+  .hero-h1 .h1-lg{color:var(--charcoal); text-shadow:none;}
+  .hero-h1 .h1-lg em{color:var(--rose-deep);}
+  .hero-eyebrow,.hero-desc{color:var(--warm-grey);}
+  .hero-eyebrow::before,.hero-eyebrow{color:var(--gold);}
+  .hero-product{display:none;}
+  .products-grid{grid-template-columns:1fr 1fr;}
+  #about{grid-template-columns:1fr;padding:60px 24px;}
+  .about-stat{position:static;margin-top:20px;display:inline-block;}
+  .rituel-steps{grid-template-columns:1fr 1fr;}
+  .featured-grid{grid-template-columns:1fr;}
+  .featured-main{grid-row:auto;}
+  .temo-grid{grid-template-columns:1fr;}
+  #newsletter{flex-direction:column;padding:60px 24px;}
+  .nl-form{min-width:unset;width:100%;}
+  .footer-top{grid-template-columns:1fr 1fr;gap:32px;}
+  #produits,#rituel,#featured,#temoignages{padding:60px 24px;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<canvas id="petal-canvas"></canvas>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">AZDINE</div>
+  <div class="loader-sub">collection — haute cosmétique</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a href="#" class="nav-logo">AZDINE <span>COLLECTION PARIS</span></a>
+  <ul>
+    <li><a href="#produits">Produits</a></li>
+    <li><a href="#about">La Maison</a></li>
+    <li><a href="#rituel">Rituels</a></li>
+    <li><a href="#featured">Bestsellers</a></li>
+  </ul>
+  <div class="nav-icons">
+    <button class="nav-icon">♡</button>
+    <button class="nav-icon">⊕</button>
+    <button class="nav-cart">
+      🛒
+      <span class="cart-badge">3</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-deco-left"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Nouvelle Collection 2026</div>
+    <h1 class="hero-h1">
+      <span class="h1-sm">AZDINE</span>
+      <span class="h1-lg">L'ART<em>DE LA</em>BEAUTÉ</span>
+    </h1>
+    <p class="hero-desc">
+      Formulés avec les essences les plus rares du monde, nos soins fusionnent savoir-faire artisanal et science moderne pour révéler votre éclat naturel.
+    </p>
+    <div class="hero-ctas">
+      <button class="btn-gold" onclick="document.getElementById('produits').scrollIntoView({behavior:'smooth'})">DÉCOUVRIR LA COLLECTION</button>
+      <button class="btn-outline">→ Notre Histoire</button>
+    </div>
+  </div>
+  <div class="hero-product">
+    <canvas id="product-canvas"></canvas>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="marquee-inner" id="marquee-inner"></div>
+</div>
+
+<!-- PRODUITS -->
+<section id="produits">
+  <div class="produits-header reveal">
+    <div>
+      <div class="section-tag">Collection Printemps</div>
+      <h2 class="section-title">Nos <em>Soins</em><br>d'Exception</h2>
+    </div>
+    <a href="#" class="view-all">Voir tout →</a>
+  </div>
+  <div class="products-grid">
+    <div class="product-card reveal">
+      <div class="product-img">
+        <div class="product-img-inner">
+          <canvas class="prod-canvas" data-product="serum" width="300" height="400"></canvas>
+        </div>
+        <div class="product-badge new">NOUVEAU</div>
+        <div class="product-overlay">
+          <button class="add-btn">AJOUTER</button>
+          <button class="wish-btn">♡</button>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Azdine Collection</div>
+        <div class="product-name">Sérum Lumière d'Or</div>
+        <div class="product-price">89,00 €</div>
+        <div class="stars">★★★★★</div>
+      </div>
+    </div>
+    <div class="product-card reveal">
+      <div class="product-img">
+        <div class="product-img-inner">
+          <canvas class="prod-canvas" data-product="creme" width="300" height="400"></canvas>
+        </div>
+        <div class="product-badge">−20%</div>
+        <div class="product-overlay">
+          <button class="add-btn">AJOUTER</button>
+          <button class="wish-btn">♡</button>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Azdine Collection</div>
+        <div class="product-name">Crème Royale Rose</div>
+        <div class="product-price"><span class="old">120,00 €</span>96,00 €</div>
+        <div class="stars">★★★★☆</div>
+      </div>
+    </div>
+    <div class="product-card reveal">
+      <div class="product-img">
+        <div class="product-img-inner">
+          <canvas class="prod-canvas" data-product="parfum" width="300" height="400"></canvas>
+        </div>
+        <div class="product-badge new">EXCLUSIF</div>
+        <div class="product-overlay">
+          <button class="add-btn">AJOUTER</button>
+          <button class="wish-btn">♡</button>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Azdine Collection</div>
+        <div class="product-name">Parfum Jasmin Persan</div>
+        <div class="product-price">145,00 €</div>
+        <div class="stars">★★★★★</div>
+      </div>
+    </div>
+    <div class="product-card reveal">
+      <div class="product-img">
+        <div class="product-img-inner">
+          <canvas class="prod-canvas" data-product="huile" width="300" height="400"></canvas>
+        </div>
+        <div class="product-overlay">
+          <button class="add-btn">AJOUTER</button>
+          <button class="wish-btn">♡</button>
+        </div>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Azdine Collection</div>
+        <div class="product-name">Huile Précieuse Argan</div>
+        <div class="product-price">68,00 €</div>
+        <div class="stars">★★★★★</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-visual reveal">
+    <div class="about-img-frame">
+      <canvas id="about-canvas"></canvas>
+    </div>
+    <div class="about-frame-deco"></div>
+    <div class="about-stat">
+      <div class="about-stat-num" id="about-count">0</div>
+      <div class="about-stat-label">INGRÉDIENTS NATURELS</div>
+    </div>
+  </div>
+  <div class="about-content reveal">
+    <div class="section-tag">Notre Philosophie</div>
+    <h2 class="section-title" style="color:var(--cream)">L'Élégance<br>à l'état <em style="color:var(--gold-light)">pur</em></h2>
+    <p class="about-text">
+      Fondée à Paris, <strong>Azdine Collection</strong> est née d'une passion absolue pour les rituels de beauté ancestraux. Chaque formule est le fruit d'un travail minutieux alliant les <strong>trésors botaniques les plus rares</strong> aux dernières avancées de la dermatologie moderne.
+    </p>
+    <div class="about-values">
+      <div class="value-item">
+        <div class="value-title">Naturalité</div>
+        <div class="value-desc">100% d'ingrédients d'origine naturelle, sourcés éthiquement dans 18 pays.</div>
+      </div>
+      <div class="value-item">
+        <div class="value-title">Artisanat</div>
+        <div class="value-desc">Chaque produit fabriqué en petite série dans nos ateliers parisiens.</div>
+      </div>
+      <div class="value-item">
+        <div class="value-title">Luxe Durable</div>
+        <div class="value-desc">Emballages recyclables, formules vegan et certifiées cruelty-free.</div>
+      </div>
+      <div class="value-item">
+        <div class="value-title">Efficacité</div>
+        <div class="value-desc">Résultats cliniquement prouvés dès 14 jours d'utilisation quotidienne.</div>
+      </div>
+    </div>
+    <button class="btn-gold">NOTRE HISTOIRE COMPLÈTE</button>
+  </div>
+</section>
+
+<!-- RITUEL -->
+<section id="rituel">
+  <div class="reveal">
+    <div class="section-tag" style="justify-content:center">Le Rituel Azdine</div>
+    <h2 class="section-title">Votre Routine <em>Beauté</em><br>en 4 Étapes</h2>
+  </div>
+  <div class="rituel-steps">
+    <div class="step reveal" data-n="1">
+      <div class="step-icon">◎</div>
+      <div class="step-title">NETTOYER</div>
+      <p class="step-desc">Purifiez en douceur avec notre mousse démaquillante à l'eau de rose de Damas et à l'aloe vera bio.</p>
+    </div>
+    <div class="step reveal" data-n="2">
+      <div class="step-icon">◈</div>
+      <div class="step-title">TONIFIER</div>
+      <p class="step-desc">Rééquilibrez le pH avec notre brume tonique aux extraits d'hamamélis et de fleurs de camomille.</p>
+    </div>
+    <div class="step reveal" data-n="3">
+      <div class="step-icon">✦</div>
+      <div class="step-title">TRAITER</div>
+      <p class="step-desc">Appliquez votre sérum actif formulé avec acide hyaluronique triple poids et peptides de soie.</p>
+    </div>
+    <div class="step reveal" data-n="4">
+      <div class="step-icon">❋</div>
+      <div class="step-title">SUBLIMER</div>
+      <p class="step-desc">Sceller avec notre crème de soin à l'huile de rosier et à l'extrait de caviar marin précieux.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section id="featured">
+  <div class="reveal" style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div>
+      <div class="section-tag">Sélection Éditoriale</div>
+      <h2 class="section-title">Nos <em>Incontournables</em></h2>
+    </div>
+    <a href="#" class="view-all">Explorer →</a>
+  </div>
+  <div class="featured-grid">
+    <div class="featured-main reveal">
+      <div class="feat-card" style="height:100%;display:flex;flex-direction:column;">
+        <div class="feat-card-img" style="flex:1">
+          <canvas id="feat-main-canvas" style="width:100%;height:100%;min-height:480px;display:block;"></canvas>
+        </div>
+        <div class="feat-card-body">
+          <div class="feat-card-cat">Coffret Prestige</div>
+          <div class="feat-card-name">L'Essentiel Azdine — Coffret Signature</div>
+          <div class="feat-card-price">240,00 €</div>
+          <button class="feat-card-btn">OFFRIR CE COFFRET</button>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="feat-card">
+        <div class="feat-card-img"><canvas id="feat-2-canvas" style="width:100%;height:220px;display:block;"></canvas></div>
+        <div class="feat-card-body">
+          <div class="feat-card-cat">Soin Visage</div>
+          <div class="feat-card-name">Masque Or 24K</div>
+          <div class="feat-card-price">75,00 €</div>
+          <button class="feat-card-btn">AJOUTER</button>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="feat-card">
+        <div class="feat-card-img"><canvas id="feat-3-canvas" style="width:100%;height:220px;display:block;"></canvas></div>
+        <div class="feat-card-body">
+          <div class="feat-card-cat">Corps & Bain</div>
+          <div class="feat-card-name">Beurre Sublime Karité</div>
+          <div class="feat-card-price">58,00 €</div>
+          <button class="feat-card-btn">AJOUTER</button>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="feat-card">
+        <div class="feat-card-img"><canvas id="feat-4-canvas" style="width:100%;height:220px;display:block;"></canvas></div>
+        <div class="feat-card-body">
+          <div class="feat-card-cat">Lèvres</div>
+          <div class="feat-card-name">Baume Velours Rose</div>
+          <div class="feat-card-price">32,00 €</div>
+          <button class="feat-card-btn">AJOUTER</button>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="feat-card">
+        <div class="feat-card-img"><canvas id="feat-5-canvas" style="width:100%;height:220px;display:block;"></canvas></div>
+        <div class="feat-card-body">
+          <div class="feat-card-cat">Yeux</div>
+          <div class="feat-card-name">Contour Éclat Nuit</div>
+          <div class="feat-card-price">92,00 €</div>
+          <button class="feat-card-btn">AJOUTER</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEMOIGNAGES -->
+<section id="temoignages">
+  <div class="reveal">
+    <div class="section-tag" style="color:var(--gold)">Témoignages</div>
+    <h2 class="section-title" style="color:var(--cream)">Elles <em style="color:var(--gold-light)">témoignent</em></h2>
+  </div>
+  <div class="temo-grid">
+    <div class="temo-card reveal">
+      <div class="temo-stars">★★★★★</div>
+      <p class="temo-text">« Ma peau n'a jamais été aussi lumineuse. Le Sérum Lumière d'Or est devenu mon indispensable du matin. Un luxe que je m'offre chaque jour. »</p>
+      <div class="temo-author">
+        <div class="temo-avatar">S</div>
+        <div>
+          <div class="temo-name">SARAH M.</div>
+          <div class="temo-loc">Paris, France</div>
+        </div>
+      </div>
+    </div>
+    <div class="temo-card reveal">
+      <div class="temo-stars">★★★★★</div>
+      <p class="temo-text">« Des textures divines, des parfums envoûtants. La Crème Royale Rose a transformé ma routine beauté en véritable moment de plaisir quotidien. »</p>
+      <div class="temo-author">
+        <div class="temo-avatar" style="background:var(--rose)">L</div>
+        <div>
+          <div class="temo-name">LEILA K.</div>
+          <div class="temo-loc">Casablanca, Maroc</div>
+        </div>
+      </div>
+    </div>
+    <div class="temo-card reveal">
+      <div class="temo-stars">★★★★★</div>
+      <p class="temo-text">« Azdine Collection c'est la rencontre de l'Orient et de Paris. Des formules incroyablement efficaces qui respectent ma peau sensible. Je ne peux plus m'en passer. »</p>
+      <div class="temo-author">
+        <div class="temo-avatar" style="background:var(--rose-deep)">A</div>
+        <div>
+          <div class="temo-name">AMIRA B.</div>
+          <div class="temo-loc">Dubai, UAE</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section id="newsletter">
+  <div class="nl-left reveal">
+    <h2 class="nl-title">Rejoignez<br>l'univers Azdine</h2>
+    <p class="nl-desc">Recevez en avant-première nos nouvelles créations, rituels exclusifs et offres réservées aux membres de la communauté.</p>
+  </div>
+  <div class="nl-form reveal">
+    <input class="nl-input" type="email" placeholder="Votre adresse email...">
+    <button class="nl-btn">S'INSCRIRE</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="footer-logo">AZDINE</span>
+      <span class="footer-tagline">Collection Paris — Haute Cosmétique</span>
+      <p class="footer-desc">Formulés avec passion, chaque produit Azdine Collection est une invitation à sublimer votre beauté naturelle avec les meilleurs ingrédients du monde.</p>
+      <div class="footer-social">
+        <a href="#" class="social-btn">f</a>
+        <a href="#" class="social-btn">in</a>
+        <a href="#" class="social-btn">tw</a>
+        <a href="#" class="social-btn">yt</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Collections</h4>
+      <ul>
+        <li><a href="#">Soins Visage</a></li>
+        <li><a href="#">Corps & Bain</a></li>
+        <li><a href="#">Parfums</a></li>
+        <li><a href="#">Maquillage</a></li>
+        <li><a href="#">Coffrets</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>La Maison</h4>
+      <ul>
+        <li><a href="#">Notre Histoire</a></li>
+        <li><a href="#">Nos Valeurs</a></li>
+        <li><a href="#">Nos Ateliers</a></li>
+        <li><a href="#">Presse</a></li>
+        <li><a href="#">Carrières</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Service</h4>
+      <ul>
+        <li><a href="#">Mon Compte</a></li>
+        <li><a href="#">Livraison</a></li>
+        <li><a href="#">Retours</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 AZDINE COLLECTION — TOUS DROITS RÉSERVÉS</div>
+    <div class="footer-legal">
+      <a href="#">Mentions légales</a>
+      <a href="#">Confidentialité</a>
+      <a href="#">CGV</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ═══════════════ CURSOR ═══════════════
+const cur = document.getElementById('cur');
+const ring = document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY; cur.style.left=mx+'px'; cur.style.top=my+'px'; });
+(function animRing(){ rx+=(mx-rx)*0.14; ry+=(my-ry)*0.14; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); })();
+document.querySelectorAll('button,a,.product-card,.step,.temo-card,.feat-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ ring.style.width='60px'; ring.style.height='60px'; ring.style.borderColor='var(--rose)'; ring.style.opacity='0.4'; });
+  el.addEventListener('mouseleave',()=>{ ring.style.width='32px'; ring.style.height='32px'; ring.style.borderColor='var(--gold)'; ring.style.opacity='0.6'; });
+});
+
+// ═══════════════ LOADER ═══════════════
+window.addEventListener('load',()=>{ setTimeout(()=>{ document.getElementById('loader').classList.add('hidden'); },2200); });
+
+// ═══════════════ NAV SCROLL ═══════════════
+window.addEventListener('scroll',()=>{ document.getElementById('main-nav').classList.toggle('scrolled',window.scrollY>50); });
+
+// ═══════════════ PETAL PARTICLES ═══════════════
+const petalCanvas = document.getElementById('petal-canvas');
+const pc = petalCanvas.getContext('2d');
+let PW,PH;
+function resizePetal(){ PW=petalCanvas.width=window.innerWidth; PH=petalCanvas.height=window.innerHeight; }
+resizePetal(); window.addEventListener('resize',resizePetal);
+
+class Petal {
+  constructor(){this.reset();}
+  reset(){
+    this.x=Math.random()*PW; this.y=-20;
+    this.size=Math.random()*8+4;
+    this.vx=(Math.random()-0.5)*0.8; this.vy=Math.random()*0.8+0.3;
+    this.rot=Math.random()*Math.PI*2; this.rotV=(Math.random()-0.5)*0.03;
+    this.alpha=Math.random()*0.25+0.05;
+    this.color=Math.random()>0.5?`rgba(201,168,76,${this.alpha})`:`rgba(196,130,107,${this.alpha})`;
+    this.wave=Math.random()*Math.PI*2; this.waveSpeed=Math.random()*0.02+0.01;
+  }
+  update(){
+    this.wave+=this.waveSpeed; this.x+=this.vx+Math.sin(this.wave)*0.5;
+    this.y+=this.vy; this.rot+=this.rotV;
+    if(this.y>PH+20) this.reset();
+  }
+  draw(){
+    pc.save(); pc.translate(this.x,this.y); pc.rotate(this.rot);
+    pc.beginPath();
+    pc.ellipse(0,0,this.size,this.size*0.4,0,0,Math.PI*2);
+    pc.fillStyle=this.color; pc.fill(); pc.restore();
+  }
+}
+const petals=[]; for(let i=0;i<60;i++){const p=new Petal();p.y=Math.random()*PH; petals.push(p);}
+(function animPetals(){pc.clearRect(0,0,PW,PH); petals.forEach(p=>{p.update();p.draw();}); requestAnimationFrame(animPetals);})();
+
+// ═══════════════ HERO PRODUCT CANVAS ═══════════════
+const heroC = document.getElementById('product-canvas');
+const hCtx = heroC.getContext('2d');
+function resizeHero(){ heroC.width=heroC.offsetWidth; heroC.height=heroC.offsetHeight; }
+resizeHero(); window.addEventListener('resize',resizeHero);
+
+function drawHeroProduct(){
+  const W=heroC.width,H=heroC.height;
+  if(!W||!H){requestAnimationFrame(drawHeroProduct);return;}
+  hCtx.clearRect(0,0,W,H);
+  const t=Date.now()*0.001;
+  const cx=W*0.5, cy=H*0.48;
+  const fl=Math.sin(t*0.6)*12;
+
+  // Glow background
+  const gbg=hCtx.createRadialGradient(cx,cy,0,cx,cy,280);
+  gbg.addColorStop(0,'rgba(201,168,76,0.08)'); gbg.addColorStop(0.5,'rgba(196,130,107,0.04)'); gbg.addColorStop(1,'transparent');
+  hCtx.fillStyle=gbg; hCtx.fillRect(0,0,W,H);
+
+  hCtx.save(); hCtx.translate(cx, cy+fl);
+
+  // Shadow
+  hCtx.beginPath(); hCtx.ellipse(0,210,70,18,0,0,Math.PI*2);
+  hCtx.fillStyle='rgba(14,12,10,0.15)'; hCtx.fill();
+
+  // Bottle body
+  const bottleGrad=hCtx.createLinearGradient(-55,-160,55,-160);
+  bottleGrad.addColorStop(0,'#1a1714'); bottleGrad.addColorStop(0.3,'#2d2620');
+  bottleGrad.addColorStop(0.6,'#3a2f28'); bottleGrad.addColorStop(1,'#1a1714');
+  hCtx.beginPath();
+  hCtx.moveTo(-45,-160); hCtx.lineTo(-55,-60); hCtx.quadraticCurveTo(-58,200,0,208);
+  hCtx.quadraticCurveTo(58,200,55,-60); hCtx.lineTo(45,-160); hCtx.closePath();
+  hCtx.fillStyle=bottleGrad; hCtx.fill();
+  hCtx.strokeStyle='rgba(201,168,76,0.3)'; hCtx.lineWidth=1; hCtx.stroke();
+
+  // Gold ring top
+  const ringGrad=hCtx.createLinearGradient(-55,-170,55,-170);
+  ringGrad.addColorStop(0,'#8a6a1a'); ringGrad.addColorStop(0.5,'#e8cc7a'); ringGrad.addColorStop(1,'#8a6a1a');
+  hCtx.beginPath(); hCtx.rect(-50,-175,100,18); hCtx.fillStyle=ringGrad; hCtx.fill();
+
+  // Neck
+  hCtx.beginPath(); hCtx.rect(-22,-240,-22+44,-170);
+  hCtx.moveTo(-22,-240); hCtx.lineTo(22,-240); hCtx.lineTo(22,-175); hCtx.lineTo(-22,-175); hCtx.closePath();
+  hCtx.fillStyle=bottleGrad; hCtx.fill();
+  hCtx.strokeStyle='rgba(201,168,76,0.2)'; hCtx.stroke();
+
+  // Cap
+  const capGrad=hCtx.createLinearGradient(-26,-295,26,-295);
+  capGrad.addColorStop(0,'#5a4010'); capGrad.addColorStop(0.4,'#c9a84c'); capGrad.addColorStop(0.6,'#e8cc7a'); capGrad.addColorStop(1,'#5a4010');
+  hCtx.beginPath(); hCtx.moveTo(-26,-244); hCtx.lineTo(26,-244); hCtx.lineTo(20,-295); hCtx.lineTo(-20,-295); hCtx.closePath();
+  hCtx.fillStyle=capGrad; hCtx.fill();
+
+  // Label
+  hCtx.fillStyle='rgba(201,168,76,0.08)';
+  hCtx.beginPath(); hCtx.rect(-40,-30,80,100); hCtx.fill();
+  hCtx.strokeStyle='rgba(201,168,76,0.25)'; hCtx.lineWidth=0.5;
+  hCtx.beginPath(); hCtx.rect(-38,-28,76,96); hCtx.stroke();
+
+  // Label text
+  hCtx.textAlign='center'; hCtx.fillStyle='rgba(201,168,76,0.7)';
+  hCtx.font='600 9px Cinzel'; hCtx.fillText('AZDINE',0,5);
+  hCtx.font='300 7px Montserrat'; hCtx.fillStyle='rgba(201,168,76,0.45)';
+  hCtx.fillText('COLLECTION',0,20); hCtx.fillText('PARIS',0,33);
+  hCtx.strokeStyle='rgba(201,168,76,0.2)'; hCtx.lineWidth=0.5;
+  hCtx.beginPath(); hCtx.moveTo(-20,40); hCtx.lineTo(20,40); hCtx.stroke();
+  hCtx.font='italic 7px Cormorant Garamond'; hCtx.fillStyle='rgba(201,168,76,0.35)';
+  hCtx.fillText('Sérum Lumière',0,55);
+
+  // Highlight
+  hCtx.beginPath();
+  hCtx.moveTo(-30,-150); hCtx.quadraticCurveTo(-40,0,-38,150);
+  hCtx.quadraticCurveTo(-20,170,-15,150); hCtx.quadraticCurveTo(-18,0,-15,-150); hCtx.closePath();
+  hCtx.fillStyle='rgba(253,248,240,0.04)'; hCtx.fill();
+
+  // Decorative particles around bottle
+  for(let i=0;i<8;i++){
+    const angle=t*0.4+(i/8)*Math.PI*2;
+    const r=130+Math.sin(t+i)*20;
+    const px=Math.cos(angle)*r, py=Math.sin(angle)*r*0.4;
+    const pa=0.3+Math.sin(t*1.2+i)*0.2;
+    hCtx.beginPath(); hCtx.arc(px,py,2,0,Math.PI*2);
+    hCtx.fillStyle=`rgba(201,168,76,${pa})`; hCtx.fill();
+  }
+  // Bigger orbiting circles
+  for(let i=0;i<3;i++){
+    const angle=-t*0.25+(i/3)*Math.PI*2;
+    const r=160+Math.sin(t*0.8+i*2)*30;
+    const px=Math.cos(angle)*r, py=Math.sin(angle)*r*0.35;
+    const pa=0.15+Math.sin(t+i)*0.1;
+    hCtx.beginPath(); hCtx.arc(px,py,4,0,Math.PI*2);
+    hCtx.fillStyle=`rgba(196,130,107,${pa})`; hCtx.fill();
+    hCtx.beginPath(); hCtx.arc(px,py,10,0,Math.PI*2);
+    hCtx.strokeStyle=`rgba(201,168,76,${pa*0.5})`; hCtx.lineWidth=0.5; hCtx.stroke();
+  }
+
+  hCtx.restore();
+  requestAnimationFrame(drawHeroProduct);
+}
+drawHeroProduct();
+
+// ═══════════════ PRODUCT ILLUSTRATIONS ═══════════════
+function drawProduct(canvas, type){
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  const cx=W/2, cy=H/2;
+  ctx.clearRect(0,0,W,H);
+
+  // BG gradient
+  const bg=ctx.createRadialGradient(cx,cy*0.8,0,cx,cy,Math.max(W,H)*0.7);
+  const bgColors={serum:['#f9f0e8','#f2e4d0'],creme:['#fdf5f0','#f5e2da'],parfum:['#f0ecf5','#e4d8f0'],huile:['#f7f3e8','#ede3c8']};
+  const [c1,c2]=bgColors[type]||['#f9f0e8','#f2e4d0'];
+  bg.addColorStop(0,c1); bg.addColorStop(1,c2);
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  ctx.save(); ctx.translate(cx,cy);
+
+  if(type==='serum'){
+    // Elongated dropper bottle
+    const g=ctx.createLinearGradient(-28,-100,28,-100);
+    g.addColorStop(0,'#c9a84c'); g.addColorStop(0.4,'#e8cc7a'); g.addColorStop(0.7,'#c9a84c'); g.addColorStop(1,'#8a6520');
+    // Body
+    ctx.beginPath(); ctx.moveTo(-28,-100); ctx.lineTo(-32,80); ctx.quadraticCurveTo(0,95,32,80); ctx.lineTo(28,-100); ctx.closePath();
+    ctx.fillStyle=g; ctx.fill();
+    // Inner gradient
+    const ig=ctx.createLinearGradient(-20,-90,20,-90);
+    ig.addColorStop(0,'rgba(255,215,100,0.3)'); ig.addColorStop(1,'transparent');
+    ctx.beginPath(); ctx.moveTo(-20,-90); ctx.lineTo(-22,70); ctx.lineTo(0,82); ctx.lineTo(22,70); ctx.lineTo(20,-90); ctx.closePath();
+    ctx.fillStyle=ig; ctx.fill();
+    // Neck + dropper
+    ctx.fillStyle='#b8912a'; ctx.fillRect(-12,-140,-12+24,44);
+    ctx.beginPath(); ctx.ellipse(0,-148,10,8,0,0,Math.PI*2);
+    ctx.fillStyle='#d4a830'; ctx.fill();
+    // Gold band
+    ctx.fillRect(-32,-108,64,12);
+    // Label
+    ctx.fillStyle='rgba(255,255,255,0.15)'; ctx.fillRect(-22,-60,44,80);
+    ctx.textAlign='center'; ctx.font='bold 8px Cinzel'; ctx.fillStyle='rgba(14,12,10,0.7)';
+    ctx.fillText('AZDINE',0,-38); ctx.font='6px Montserrat'; ctx.fillStyle='rgba(14,12,10,0.5)';
+    ctx.fillText('SÉRUM',0,-25); ctx.fillText('LUMIÈRE',0,-15); ctx.fillText("D'OR",0,-5);
+
+  } else if(type==='creme'){
+    // Round jar
+    const g=ctx.createRadialGradient(-10,-20,5,0,0,90);
+    g.addColorStop(0,'#fff5ee'); g.addColorStop(0.6,'#f5ddd0'); g.addColorStop(1,'#c4826b');
+    ctx.beginPath(); ctx.ellipse(0,20,75,28,0,0,Math.PI*2); ctx.fillStyle='rgba(0,0,0,0.1)'; ctx.fill();
+    ctx.beginPath(); ctx.rect(-75,-55,150,75); ctx.fillStyle=g; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0,-55,75,28,0,0,Math.PI*2); ctx.fillStyle='#f5e0d5'; ctx.fill();
+    // Lid
+    const lidG=ctx.createRadialGradient(-15,-80,5,0,-70,80);
+    lidG.addColorStop(0,'#f5e9c8'); lidG.addColorStop(0.7,'#c9a84c'); lidG.addColorStop(1,'#8a6520');
+    ctx.beginPath(); ctx.rect(-75,-120,150,66); ctx.fillStyle=lidG; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0,-120,75,28,0,0,Math.PI*2); ctx.fillStyle='#e8d090'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0,-54,75,28,0,0,Math.PI*2); ctx.fillStyle='#c9a84c'; ctx.fill();
+    ctx.textAlign='center'; ctx.font='bold 10px Cinzel'; ctx.fillStyle='rgba(14,12,10,0.75)';
+    ctx.fillText('AZDINE',-1,-87); ctx.font='7px Montserrat'; ctx.fillStyle='rgba(14,12,10,0.5)';
+    ctx.fillText('CRÈME ROYALE',0,-70);
+
+  } else if(type==='parfum'){
+    // Art deco perfume bottle
+    const g=ctx.createLinearGradient(-40,-120,40,80);
+    g.addColorStop(0,'rgba(123,89,140,0.3)'); g.addColorStop(0.5,'rgba(180,140,200,0.4)'); g.addColorStop(1,'rgba(80,50,100,0.3)');
+    // Base
+    ctx.beginPath(); ctx.moveTo(-40,-120); ctx.lineTo(-45,80); ctx.lineTo(45,80); ctx.lineTo(40,-120); ctx.closePath();
+    ctx.fillStyle=g; ctx.fill(); ctx.strokeStyle='rgba(201,168,76,0.5)'; ctx.lineWidth=1; ctx.stroke();
+    // Inner liquid
+    const liq=ctx.createLinearGradient(-30,-110,30,70);
+    liq.addColorStop(0,'rgba(235,180,180,0.6)'); liq.addColorStop(1,'rgba(180,100,120,0.4)');
+    ctx.beginPath(); ctx.moveTo(-35,-110); ctx.lineTo(-40,75); ctx.lineTo(40,75); ctx.lineTo(35,-110); ctx.closePath();
+    ctx.fillStyle=liq; ctx.fill();
+    // Neck
+    ctx.fillStyle='rgba(201,168,76,0.7)'; ctx.fillRect(-16,-170,-16+32,52);
+    // Cap
+    const capG=ctx.createLinearGradient(-18,-220,18,-170);
+    capG.addColorStop(0,'#e8cc7a'); capG.addColorStop(0.5,'#c9a84c'); capG.addColorStop(1,'#8a6520');
+    ctx.beginPath(); ctx.rect(-18,-220,36,50); ctx.fillStyle=capG; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0,-220,18,6,0,0,Math.PI*2); ctx.fillStyle='#e8d090'; ctx.fill();
+    // Label
+    ctx.strokeStyle='rgba(201,168,76,0.5)'; ctx.lineWidth=0.5; ctx.strokeRect(-30,-90,60,120);
+    ctx.strokeRect(-26,-86,52,112);
+    ctx.textAlign='center'; ctx.font='bold 8px Cinzel'; ctx.fillStyle='rgba(201,168,76,0.9)';
+    ctx.fillText('AZDINE',0,-58); ctx.font='italic 7px Cormorant Garamond'; ctx.fillStyle='rgba(201,168,76,0.6)';
+    ctx.fillText('Jasmin Persan',0,-38); ctx.fillText('Eau de Parfum',0,-20);
+
+  } else if(type==='huile'){
+    // Slim dropper bottle amber
+    const g=ctx.createLinearGradient(-22,-100,22,-100);
+    g.addColorStop(0,'#8B4513'); g.addColorStop(0.3,'#CD853F'); g.addColorStop(0.6,'#DEB887'); g.addColorStop(1,'#8B4513');
+    ctx.beginPath(); ctx.moveTo(-22,-100); ctx.lineTo(-26,90); ctx.quadraticCurveTo(0,105,26,90); ctx.lineTo(22,-100); ctx.closePath();
+    ctx.fillStyle=g; ctx.fill();
+    // Translucency
+    const trans=ctx.createLinearGradient(-15,-90,15,80);
+    trans.addColorStop(0,'rgba(255,200,100,0.25)'); trans.addColorStop(1,'transparent');
+    ctx.fillStyle=trans;
+    ctx.beginPath(); ctx.moveTo(-15,-90); ctx.lineTo(-18,85); ctx.lineTo(0,98); ctx.lineTo(18,85); ctx.lineTo(15,-90); ctx.closePath();
+    ctx.fill();
+    // Gold cap ring
+    const gRing=ctx.createLinearGradient(-26,-108,26,-108);
+    gRing.addColorStop(0,'#8a6520'); gRing.addColorStop(0.5,'#e8cc7a'); gRing.addColorStop(1,'#8a6520');
+    ctx.fillStyle=gRing; ctx.fillRect(-26,-108,52,10);
+    // Neck
+    ctx.fillStyle='#7a5500'; ctx.fillRect(-10,-145,-10+20,39);
+    ctx.beginPath(); ctx.ellipse(0,-153,9,6,0,0,Math.PI*2);
+    ctx.fillStyle='#c9a84c'; ctx.fill();
+    // Label
+    ctx.fillStyle='rgba(255,248,220,0.2)'; ctx.fillRect(-17,-55,34,80);
+    ctx.textAlign='center'; ctx.font='bold 7px Cinzel'; ctx.fillStyle='rgba(255,248,220,0.85)';
+    ctx.fillText('AZDINE',0,-32); ctx.font='5px Montserrat'; ctx.fillStyle='rgba(255,248,220,0.55)';
+    ctx.fillText('HUILE',0,-20); ctx.fillText('ARGAN',0,-10);
+  }
+
+  ctx.restore();
+}
+
+document.querySelectorAll('.prod-canvas').forEach(c=>{
+  function resize(){
+    c.width=c.offsetWidth; c.height=c.offsetHeight;
+    drawProduct(c, c.dataset.product);
+  }
+  resize();
+});
+
+// ═══════════════ ABOUT CANVAS ═══════════════
+const aboutC = document.getElementById('about-canvas');
+const aCtx = aboutC.getContext('2d');
+function resizeAbout(){ aboutC.width=aboutC.offsetWidth; aboutC.height=aboutC.offsetHeight; }
+resizeAbout(); window.addEventListener('resize',resizeAbout);
+
+function drawAbout(){
+  const W=aboutC.width,H=aboutC.height;
+  if(!W||!H){requestAnimationFrame(drawAbout);return;}
+  aCtx.clearRect(0,0,W,H);
+  const t=Date.now()*0.001;
+
+  // Atmospheric background
+  const bg=aCtx.createRadialGradient(W*0.4,H*0.4,0,W*0.5,H*0.5,W*0.8);
+  bg.addColorStop(0,'#2a1f15'); bg.addColorStop(0.5,'#1a1410'); bg.addColorStop(1,'#0e0c0a');
+  aCtx.fillStyle=bg; aCtx.fillRect(0,0,W,H);
+
+  // Floating botanical elements
+  const cx=W/2, cy=H/2;
+
+  // Large decorative circle
+  aCtx.beginPath(); aCtx.arc(cx,cy,Math.min(W,H)*0.35,0,Math.PI*2);
+  aCtx.strokeStyle='rgba(201,168,76,0.1)'; aCtx.lineWidth=1; aCtx.stroke();
+  aCtx.beginPath(); aCtx.arc(cx,cy,Math.min(W,H)*0.28,0,Math.PI*2);
+  aCtx.strokeStyle='rgba(201,168,76,0.06)'; aCtx.lineWidth=0.5; aCtx.stroke();
+
+  // Flower petals decoration
+  for(let i=0;i<12;i++){
+    const angle=(i/12)*Math.PI*2+t*0.1;
+    const r=Math.min(W,H)*0.3;
+    const px=cx+Math.cos(angle)*r, py=cy+Math.sin(angle)*r;
+    const pulse=0.3+Math.sin(t*0.5+i)*0.2;
+    aCtx.beginPath(); aCtx.ellipse(px,py,6,3,angle,0,Math.PI*2);
+    aCtx.fillStyle=`rgba(201,168,76,${pulse})`; aCtx.fill();
+  }
+
+  // Central golden bottle silhouette
+  aCtx.save(); aCtx.translate(cx, cy);
+  const fl=Math.sin(t*0.7)*8;
+  aCtx.translate(0,fl);
+
+  // Bottle glow
+  const glow=aCtx.createRadialGradient(0,0,0,0,0,100);
+  glow.addColorStop(0,'rgba(201,168,76,0.12)'); glow.addColorStop(1,'transparent');
+  aCtx.fillStyle=glow; aCtx.fillRect(-120,-220,240,440);
+
+  // Bottle body
+  const bodyG=aCtx.createLinearGradient(-40,-160,40,160);
+  bodyG.addColorStop(0,'#1a1410'); bodyG.addColorStop(0.3,'#2d2218'); bodyG.addColorStop(0.6,'#3a2d1e'); bodyG.addColorStop(1,'#1a1410');
+  aCtx.beginPath(); aCtx.moveTo(-40,-160); aCtx.lineTo(-50,0); aCtx.quadraticCurveTo(-52,160,0,170); aCtx.quadraticCurveTo(52,160,50,0); aCtx.lineTo(40,-160); aCtx.closePath();
+  aCtx.fillStyle=bodyG; aCtx.fill();
+  aCtx.strokeStyle='rgba(201,168,76,0.4)'; aCtx.lineWidth=1; aCtx.stroke();
+
+  // Gold accents
+  const goldBand=aCtx.createLinearGradient(-50,-168,50,-168);
+  goldBand.addColorStop(0,'#5a4010'); goldBand.addColorStop(0.5,'#e8cc7a'); goldBand.addColorStop(1,'#5a4010');
+  aCtx.fillStyle=goldBand; aCtx.fillRect(-48,-170,96,14);
+
+  // Label area
+  aCtx.fillStyle='rgba(201,168,76,0.06)'; aCtx.fillRect(-32,-40,64,90);
+  aCtx.strokeStyle='rgba(201,168,76,0.2)'; aCtx.lineWidth=0.5; aCtx.strokeRect(-30,-38,60,86);
+  aCtx.textAlign='center'; aCtx.font='600 11px Cinzel'; aCtx.fillStyle='rgba(201,168,76,0.8)';
+  aCtx.fillText('AZDINE',0,-12); aCtx.font='7px Montserrat'; aCtx.fillStyle='rgba(201,168,76,0.5)';
+  aCtx.fillText('COLLECTION',0,6); aCtx.font='italic 8px Georgia'; aCtx.fillStyle='rgba(201,168,76,0.35)';
+  aCtx.fillText('Paris',0,28);
+
+  // Neck & cap
+  aCtx.fillStyle=bodyG; aCtx.fillRect(-16,-220,32,62);
+  const capG=aCtx.createLinearGradient(-18,-270,18,-220);
+  capG.addColorStop(0,'#e8cc7a'); capG.addColorStop(0.6,'#c9a84c'); capG.addColorStop(1,'#7a5500');
+  aCtx.beginPath(); aCtx.moveTo(-18,-222); aCtx.lineTo(18,-222); aCtx.lineTo(14,-270); aCtx.lineTo(-14,-270); aCtx.closePath();
+  aCtx.fillStyle=capG; aCtx.fill();
+
+  // Floating sparkles
+  for(let i=0;i<6;i++){
+    const sa=(i/6)*Math.PI*2+t*0.5;
+    const sr=80+Math.sin(t+i)*20;
+    const sx=Math.cos(sa)*sr, sy=Math.sin(sa)*sr*0.6-20;
+    const sp=0.4+Math.sin(t*2+i)*0.3;
+    aCtx.beginPath(); aCtx.arc(sx,sy,1.5,0,Math.PI*2);
+    aCtx.fillStyle=`rgba(232,204,122,${sp})`; aCtx.fill();
+  }
+
+  aCtx.restore();
+  requestAnimationFrame(drawAbout);
+}
+drawAbout();
+
+// ═══════════════ FEATURED CANVASES ═══════════════
+function drawFeatCanvas(id, type, h){
+  const c=document.getElementById(id);
+  if(!c) return;
+  function resize(){ c.width=c.offsetWidth; c.height=h||c.offsetHeight||220; drawFeatIllus(c,type); }
+  resize();
+}
+function drawFeatIllus(canvas, type){
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  if(!W||!H) return;
+  const cx=W/2,cy=H/2;
+
+  const palettes={
+    coffret:['#f5ebe0','#ede0cc','#c9a84c'],
+    masque:['#f5f0e8','#ece5d5','#c9a84c'],
+    beurre:['#fff8ef','#f5e8cc','#d4a830'],
+    baume:['#fdf0f5','#f5dde8','#c4826b'],
+    contour:['#f0edf8','#e5dff0','#8b7ab5']
+  };
+  const [bg1,bg2,acc]=palettes[type]||palettes.coffret;
+
+  const bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,bg1); bg.addColorStop(1,bg2);
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  // Decorative diagonal lines
+  ctx.strokeStyle=`rgba(201,168,76,0.05)`; ctx.lineWidth=1;
+  for(let i=-H;i<W;i+=30){
+    ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i+H,H); ctx.stroke();
+  }
+
+  ctx.save(); ctx.translate(cx,cy);
+
+  if(type==='coffret'){
+    // Gift box
+    const bW=W*0.5,bH=H*0.5;
+    ctx.fillStyle='#1a1410'; ctx.fillRect(-bW/2,-bH/2,bW,bH);
+    const lG=ctx.createLinearGradient(-bW/2,-bH/2,bW/2,-bH/2);
+    lG.addColorStop(0,'#5a4010'); lG.addColorStop(0.5,'#e8cc7a'); lG.addColorStop(1,'#5a4010');
+    ctx.fillStyle=lG; ctx.fillRect(-bW/2,-bH/2-10,bW,20);
+    ctx.fillRect(-8,-bH/2,16,bH);
+    // Bow
+    ctx.beginPath(); ctx.ellipse(-20,-bH/2-18,18,10,Math.PI/6,0,Math.PI*2); ctx.strokeStyle=lG; ctx.lineWidth=3; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(20,-bH/2-18,18,10,-Math.PI/6,0,Math.PI*2); ctx.stroke();
+    ctx.textAlign='center'; ctx.font='bold 9px Cinzel'; ctx.fillStyle='rgba(232,204,122,0.8)';
+    ctx.fillText('AZDINE',0,8); ctx.font='6px Montserrat'; ctx.fillStyle='rgba(232,204,122,0.5)'; ctx.fillText('COLLECTION',0,22);
+  } else if(type==='masque'){
+    // Mask jar
+    const r=H*0.3;
+    ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2);
+    ctx.fillStyle='#1a1410'; ctx.fill();
+    ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2);
+    ctx.strokeStyle=acc; ctx.lineWidth=1.5; ctx.stroke();
+    // Lid
+    ctx.beginPath(); ctx.ellipse(0,-r,r,r*0.25,0,0,Math.PI*2); ctx.fillStyle='#2a1e10'; ctx.fill();
+    ctx.strokeStyle=acc; ctx.lineWidth=1; ctx.stroke();
+    // Gold band
+    const gb=ctx.createLinearGradient(-r,-r*0.15,r,-r*0.15);
+    gb.addColorStop(0,'#5a4010'); gb.addColorStop(0.5,'#e8cc7a'); gb.addColorStop(1,'#5a4010');
+    ctx.fillStyle=gb; ctx.fillRect(-r,-r*0.1,r*2,r*0.2);
+    ctx.textAlign='center'; ctx.font='bold 8px Cinzel'; ctx.fillStyle='rgba(232,204,122,0.8)'; ctx.fillText('MASQUE OR',0,6);
+  } else {
+    // Generic tube/pot for others
+    const tubW=W*0.25,tubH=H*0.6;
+    ctx.fillStyle='#1a1410'; ctx.beginPath(); ctx.roundRect(-tubW/2,-tubH/2,tubW,tubH,8); ctx.fill();
+    const tG=ctx.createLinearGradient(-tubW/2,0,tubW/2,0);
+    tG.addColorStop(0,'#5a4010'); tG.addColorStop(0.5,'#e8cc7a'); tG.addColorStop(1,'#5a4010');
+    ctx.fillStyle=tG; ctx.beginPath(); ctx.roundRect(-tubW/2,-tubH/2,tubW,tubH*0.15,{upperLeft:8,upperRight:8}); ctx.fill();
+    ctx.textAlign='center'; ctx.font='bold 7px Cinzel'; ctx.fillStyle='rgba(232,204,122,0.75)'; ctx.fillText('AZDINE',0,0);
+  }
+  ctx.restore();
+}
+
+setTimeout(()=>{
+  drawFeatCanvas('feat-main-canvas','coffret',480);
+  drawFeatCanvas('feat-2-canvas','masque',220);
+  drawFeatCanvas('feat-3-canvas','beurre',220);
+  drawFeatCanvas('feat-4-canvas','baume',220);
+  drawFeatCanvas('feat-5-canvas','contour',220);
+},100);
+
+// ═══════════════ COUNTER ═══════════════
+function animCount(el,target,suffix=''){
+  let c=0; const step=target/80;
+  const t=setInterval(()=>{ c=Math.min(c+step,target); el.textContent=Math.floor(c)+suffix; if(c>=target)clearInterval(t); },16);
+}
+const aboutObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){ animCount(document.getElementById('about-count'),97,'+'); aboutObs.disconnect(); }
+  });
+});
+const aboutTarget=document.getElementById('about-count');
+if(aboutTarget) aboutObs.observe(aboutTarget);
+
+// ═══════════════ MARQUEE ═══════════════
+const words=['HAUTE COSMÉTIQUE','INGRÉDIENTS NATURELS','PARIS','LUXE DURABLE','SAVOIR-FAIRE ARTISANAL','BEAUTÉ D\'EXCEPTION','VEGAN & CRUELTY-FREE','FORMULÉ EN FRANCE'];
+const marqueeEl=document.getElementById('marquee-inner');
+const content=words.map(w=>`<span class="marquee-item">${w}</span><span class="marquee-dot"></span>`).join('');
+marqueeEl.innerHTML=content+content;
+
+// ═══════════════ SCROLL REVEAL ═══════════════
+const revObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.08});
+document.querySelectorAll('.reveal').forEach(el=>revObs.observe(el));
+
+// ═══════════════ PARALLAX ═══════════════
+window.addEventListener('scroll',()=>{
+  const hero=document.querySelector('.hero-content');
+  if(hero) hero.style.transform=`translateY(${window.scrollY*0.18}px)`;
+});
+
+// ═══════════════ ADD TO CART ANIMATION ═══════════════
+document.querySelectorAll('.add-btn,.feat-card-btn').forEach(btn=>{
+  btn.addEventListener('click',function(e){
+    const orig=this.textContent;
+    this.textContent='✓ AJOUTÉ'; this.style.background='var(--rose)'; this.style.color='white';
+    const badge=document.querySelector('.cart-badge');
+    if(badge) badge.textContent=parseInt(badge.textContent)+1;
+    setTimeout(()=>{ this.textContent=orig; this.style.background=''; this.style.color=''; },2000);
+  });
+});
+
+// ═══════════════ NEWSLETTER ═══════════════
+document.querySelector('.nl-btn').addEventListener('click',function(){
+  const input=document.querySelector('.nl-input');
+  if(input.value.includes('@')){
+    this.textContent='✓ INSCRIT(E)'; this.style.background='var(--gold-light)';
+    input.value='Merci de rejoindre Azdine Collection !';
+    input.style.color='rgba(201,168,76,0.8)';
+  }
+});
+</script>
+</body>
+</html>
